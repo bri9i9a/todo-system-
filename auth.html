@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Logo -->
+    <div class="logo-container">
+        <img src="logo.png" alt="Logo" class="logo">
+    </div>
+
+    <div class="auth-container">
+        <h2>Login</h2>
+        <input type="text" id="loginUsername" placeholder="Username">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p>Don't have an account? <a href="#" onclick="openRegisterModal()">Register here</a></p>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRegisterModal()">&times;</span>
+            <h2>Register</h2>
+            <input type="text" id="registerUsername" placeholder="Username">
+            <input type="password" id="registerPassword" placeholder="Password">
+            <label for="accountType">Account Type:</label>
+            <select id="accountType">
+                <option value="personal">Personal</option>
+                <option value="business">Business</option>
+            </select>
+            <button onclick="register()">Register</button>
+        </div>
+    </div>
+
+    <!-- Deployable Theme Switcher -->
+    <div class="theme-switcher-container">
+        <button id="themeSwitcherBtn">☀️</button>
+        <div id="themeOptions" class="theme-options">
+            <button onclick="switchTheme('')">Dark Mode</button>
+            <button onclick="switchTheme('light-mode')">Light Mode</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2025 Ilyas Elanssar
+    </footer>
+
+    <script>
+        // Function to switch themes
+        function switchTheme(mode) {
+            document.documentElement.className = mode;
+        }
+
+        // Toggle theme options visibility
+        document.getElementById('themeSwitcherBtn').addEventListener('click', () => {
+            const themeOptions = document.getElementById('themeOptions');
+            themeOptions.style.display = themeOptions.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Close theme options when clicking outside
+        document.addEventListener('click', (event) => {
+            const themeSwitcher = document.querySelector('.theme-switcher-container');
+            if (!themeSwitcher.contains(event.target)) {
+                document.getElementById('themeOptions').style.display = 'none';
+            }
+        });
+
+        // Function to handle login
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('http://localhost:5000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user_id', data.user_id); // Store user ID
+                    alert('Login successful');
+                    window.location.href = 'index.html'; // Redirect to the main page
+                } else {
+                    const errorData = await response.json();
+                    console.error('Error logging in:', errorData);
+                    alert('Error logging in: ' + errorData.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error logging in');
+            }
+        }
+
+        // Function to handle registration
+        async function register() {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const accountType = document.getElementById('accountType').value;
+
+            try {
+                const response = await fetch('http://localhost:5000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, accountType }),
+                });
+
+                if (response.ok) {
+                    alert('User registered successfully');
+                    closeRegisterModal();
+                } else {
+                    const errorData = await response.json();
+                    console.error('Error registering user:', errorData);
+                    alert('Error registering user: ' + errorData.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error registering user');
+            }
+        }
+
+        // Function to open the registration modal
+        function openRegisterModal() {
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        // Function to close the registration modal
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

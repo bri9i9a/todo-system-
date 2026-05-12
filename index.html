@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Productivity Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="logo.png" alt="Logo" class="logo">
+                <div>
+                    <h1>EcoTask</h1>
+                    <p>Productivity dashboard</p>
+                </div>
+            </div>
+            <nav class="side-nav">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#board">Task Board</a>
+                <a href="#calendar">Calendar</a>
+                <a href="#notes">Notes</a>
+                <a href="#templates">Templates</a>
+                <a href="#focus">Focus Timer</a>
+                <a href="#reports">Reports</a>
+                <a href="#settings">Settings</a>
+            </nav>
+            <button class="logout" onclick="logout()">Logout</button>
+        </aside>
+
+        <main class="main-content">
+            <section class="hero" id="dashboard">
+                <div>
+                    <p class="eyebrow">Lightweight Task Management System</p>
+                    <h2>Eco Productivity Dashboard</h2>
+                    <p class="hero-text">A simple, fast, and low-resource workspace for tasks, deadlines, notes, reminders, focus sessions, and reports.</p>
+                </div>
+                <div class="hero-actions">
+                    <button onclick="toggleEcoMode()" id="ecoModeBtn">Eco Mode</button>
+                    <button class="secondary-btn" onclick="switchTheme('light-mode')">Light</button>
+                    <button class="secondary-btn" onclick="switchTheme('')">Dark</button>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card"><span>Total Tasks</span><strong id="totalTasks">0</strong></article>
+                <article class="stat-card"><span>Completed</span><strong id="completedTasks">0</strong></article>
+                <article class="stat-card"><span>Pending</span><strong id="pendingTasks">0</strong></article>
+                <article class="stat-card warning"><span>Overdue</span><strong id="overdueTasks">0</strong></article>
+                <article class="stat-card"><span>Due Today</span><strong id="todayTasks">0</strong></article>
+                <article class="stat-card"><span>High Priority</span><strong id="highPriorityTasks">0</strong></article>
+            </section>
+
+            <section class="panel progress-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Completion Progress</h3>
+                        <p id="progressText">0% completed</p>
+                    </div>
+                    <strong id="todayCount">0 due today</strong>
+                </div>
+                <div class="progress-bar"><div id="progressFill"></div></div>
+            </section>
+
+            <section class="panel input-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Add New Task</h3>
+                        <p>Essential fields only, so the system stays fast and eco-efficient.</p>
+                    </div>
+                    <button class="secondary-btn" onclick="quickFillToday()">Due Today</button>
+                </div>
+                <div class="task-form">
+                    <input type="text" id="taskInput" placeholder="Task title...">
+                    <select id="priorityInput">
+                        <option value="low">Low Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+                    <input type="date" id="dueDateInput">
+                    <select id="categoryInput"><option value="">General</option></select>
+                    <button onclick="addTask()">Add Task</button>
+                </div>
+                <div class="category-row">
+                    <input type="text" id="newCategoryInput" placeholder="New category name...">
+                    <button class="secondary-btn" onclick="addCategory()">Add Category</button>
+                </div>
+            </section>
+
+            <section class="tools-grid" id="tools">
+                <div class="panel">
+                    <div class="panel-header"><h3>Search & Filter</h3></div>
+                    <div class="filter-grid">
+                        <input type="text" id="searchInput" placeholder="Search tasks or categories..." oninput="renderTasks()">
+                        <select id="statusFilter" onchange="renderTasks()">
+                            <option value="all">All Statuses</option>
+                            <option value="todo">To Do</option>
+                            <option value="inProgress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                        <select id="priorityFilter" onchange="renderTasks()">
+                            <option value="all">All Priorities</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><h3>Reminder Panel</h3></div>
+                    <ul id="reminderList" class="compact-list"></ul>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><h3>Priority Overview</h3></div>
+                    <div class="priority-overview">
+                        <span>High: <strong id="highCount">0</strong></span>
+                        <span>Medium: <strong id="mediumCount">0</strong></span>
+                        <span>Low: <strong id="lowCount">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><h3>Recent Activity</h3></div>
+                    <ul id="historyList" class="compact-list"></ul>
+                </div>
+            </section>
+
+            <section class="board" id="board">
+                <div class="column" id="todo" ondrop="drop(event, 'todo')" ondragover="allowDrop(event)">
+                    <h3>To Do</h3>
+                    <ul id="taskList"></ul>
+                </div>
+                <div class="column" id="inProgress" ondrop="drop(event, 'inProgress')" ondragover="allowDrop(event)">
+                    <h3>In Progress</h3>
+                    <ul id="inProgressList"></ul>
+                </div>
+                <div class="column" id="done" ondrop="drop(event, 'done')" ondragover="allowDrop(event)">
+                    <h3>Done</h3>
+                    <ul id="doneList"></ul>
+                </div>
+            </section>
+
+            <section class="dashboard-grid" id="calendar">
+                <div class="panel calendar-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Mini Calendar</h3>
+                            <p>Shows deadlines without loading a heavy calendar library.</p>
+                        </div>
+                        <div class="inline-actions">
+                            <button class="secondary-btn" onclick="changeMonth(-1)">Prev</button>
+                            <button class="secondary-btn" onclick="goToCurrentMonth()">Today</button>
+                            <button class="secondary-btn" onclick="changeMonth(1)">Next</button>
+                        </div>
+                    </div>
+                    <h4 id="calendarTitle"></h4>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><h3>Upcoming Deadlines</h3></div>
+                    <ul id="upcomingList" class="compact-list"></ul>
+                </div>
+            </section>
+
+            <section class="dashboard-grid" id="notes">
+                <div class="panel notes-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Floating Notepad</h3>
+                            <p>Create multiple notes, choose one to edit, and keep the notepad open while working.</p>
+                        </div>
+                        <button onclick="openNotepad()">Open Notepad</button>
+                    </div>
+                    <div class="notepad-preview">
+                        <strong id="noteCountLabel">0 notes saved</strong>
+                        <p class="muted">Notes are stored locally for fast offline use.</p>
+                    </div>
+                    <ul id="notesList" class="notes-list"></ul>
+                </div>
+
+                <div class="panel daily-plan-panel">
+                    <div class="panel-header"><h3>Daily Plan</h3></div>
+                    <ul id="dailyPlanList" class="compact-list"></ul>
+                </div>
+            </section>
+
+            <section class="panel templates-panel" id="templates">
+                <div class="panel-header">
+                    <div>
+                        <h3>Task Templates</h3>
+                        <p>Reusable plans make the system feel complete while keeping input simple.</p>
+                    </div>
+                </div>
+                <div class="template-grid">
+                    <button onclick="applyTemplate('student')">Student Plan</button>
+                    <button onclick="applyTemplate('business')">Business Day</button>
+                    <button onclick="applyTemplate('personal')">Personal Routine</button>
+                    <button onclick="applyTemplate('weekly')">Weekly Goals</button>
+                </div>
+            </section>
+
+            <section class="dashboard-grid" id="focus">
+                <div class="panel focus-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Pomodoro Focus Timer</h3>
+                            <p>Simple timer for productivity without external tools.</p>
+                        </div>
+                    </div>
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+                    <div class="timer-custom-row">
+                        <label>Work <input type="number" id="workMinutesInput" min="1" max="180" value="25"></label>
+                        <label>Break <input type="number" id="breakMinutesInput" min="1" max="60" value="5"></label>
+                        <button class="secondary-btn" onclick="saveCustomTimer()">Apply Time</button>
+                    </div>
+                    <div class="timer-controls">
+                        <button onclick="startTimer()">Start</button>
+                        <button class="secondary-btn" onclick="pauseTimer()">Pause</button>
+                        <button class="secondary-btn" onclick="resetTimer()">Reset</button>
+                        <button class="secondary-btn" onclick="setTimerMode(Number(document.getElementById('workMinutesInput').value || 25))">Work</button>
+                        <button class="secondary-btn" onclick="setTimerMode(Number(document.getElementById('breakMinutesInput').value || 5))">Break</button>
+                    </div>
+                    <p class="muted">Completed sessions today: <strong id="focusSessions">0</strong></p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><h3>Focus Task Suggestions</h3></div>
+                    <ul id="focusTaskList" class="compact-list"></ul>
+                </div>
+            </section>
+
+            <section class="dashboard-grid" id="reports">
+                <div class="panel report-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Reports & Analytics</h3>
+                            <p>Lightweight visual summaries using HTML and CSS only.</p>
+                        </div>
+                        <div class="inline-actions">
+                            <button class="secondary-btn" onclick="exportCSV()">Export CSV</button>
+                            <button class="secondary-btn" onclick="window.print()">Print</button>
+                        </div>
+                    </div>
+                    <div id="statusReport" class="report-bars"></div>
+                    <div id="priorityReport" class="report-bars"></div>
+                    <div id="categoryReport" class="report-bars"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><h3>Productivity Summary</h3></div>
+                    <ul id="summaryList" class="compact-list"></ul>
+                </div>
+            </section>
+
+            <section class="panel settings-panel" id="settings">
+                <div class="panel-header">
+                    <div>
+                        <h3>Settings</h3>
+                        <p>Small configuration options that keep the project useful without becoming heavy.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <button onclick="toggleEcoMode()">Toggle Eco Mode</button>
+                    <button class="secondary-btn" onclick="switchTheme('light-mode')">Light Mode</button>
+                    <button class="secondary-btn" onclick="switchTheme('')">Dark Mode</button>
+                    <button class="secondary-btn" onclick="exportCSV()">Export Tasks</button>
+                    <button class="secondary-btn" onclick="resetLocalTools()">Reset Local Tools</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">© 2025 Ilyas Elanssar · Eco Productivity Dashboard</footer>
+
+    <button class="floating-note-button" onclick="openNotepad()">Notes</button>
+
+    <div class="floating-notepad" id="floatingNotepad" style="display:none;">
+        <div class="notepad-header" onmousedown="startDragNotepad(event)">
+            <strong>Eco Notepad</strong>
+            <div>
+                <button class="compact-btn secondary-btn" onclick="toggleNotepadMinimize()">_</button>
+                <button class="compact-btn delete" onclick="closeNotepad()">×</button>
+            </div>
+        </div>
+        <div class="notepad-body" id="notepadBody">
+            <div class="note-sidebar">
+                <button onclick="createNewNote()">+ New Note</button>
+                <div id="noteSelector" class="note-selector"></div>
+            </div>
+            <div class="note-editor">
+                <input type="text" id="noteTitleInput" placeholder="Note title">
+                <textarea id="noteContentInput" rows="9" placeholder="Write your note here..."></textarea>
+                <div class="inline-actions note-actions">
+                    <button onclick="saveCurrentNote()">Save Note</button>
+                    <button class="secondary-btn" onclick="createNewNote()">New</button>
+                    <button class="delete" onclick="deleteCurrentNote()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-timer" id="floatingTimer" style="display:none;" onclick="document.getElementById('focus').scrollIntoView({behavior:'smooth'})">
+        <span id="floatingTimerStatus">Focus Running</span>
+        <strong id="floatingTimerDisplay">25:00</strong>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        const userId = localStorage.getItem('user_id') || '1';
+        let tasks = [];
+        let categories = [];
+        let activityFallback = JSON.parse(localStorage.getItem('ecoTaskHistory') || '[]');
+        let notes = JSON.parse(localStorage.getItem('ecoNotes') || '[]');
+        let activeNoteId = notes[0]?.id || null;
+        let notepadMinimized = false;
+        let notepadDrag = null;
+        let currentMonth = new Date();
+        let timerSeconds = Number(localStorage.getItem('ecoTimerSeconds') || 1500);
+        let timerInterval = null;
+        let focusSessions = Number(localStorage.getItem('ecoFocusSessions') || 0);
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const savedTheme = localStorage.getItem('themeMode') || '';
+            document.documentElement.className = savedTheme;
+            document.getElementById('focusSessions').textContent = focusSessions;
+            document.getElementById('workMinutesInput').value = localStorage.getItem('ecoWorkMinutes') || 25;
+            document.getElementById('breakMinutesInput').value = localStorage.getItem('ecoBreakMinutes') || 5;
+            if (localStorage.getItem('ecoMode') === '1') { document.body.classList.add('eco-mode'); document.getElementById('ecoModeBtn').textContent = 'Eco Mode On'; }
+            updateTimerDisplay();
+            renderNotes();
+            await loadCategories();
+            await loadTasks();
+            await loadHistory();
+        });
+
+        async function request(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+            });
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ message: 'Request failed' }));
+                throw new Error(error.message || 'Request failed');
+            }
+            return response.json();
+        }
+
+        async function loadTasks() {
+            try {
+                tasks = await request(`${API_URL}/tasks?user_id=${userId}`);
+                localStorage.setItem('ecoTaskCache', JSON.stringify(tasks));
+            } catch (error) {
+                console.warn('Using local task cache because server is unavailable.', error);
+                tasks = JSON.parse(localStorage.getItem('ecoTaskCache') || '[]');
+            }
+            renderTasks();
+        }
+
+        async function loadCategories() {
+            try {
+                categories = await request(`${API_URL}/categories?user_id=${userId}`);
+                localStorage.setItem('ecoCategoryCache', JSON.stringify(categories));
+            } catch (error) {
+                categories = JSON.parse(localStorage.getItem('ecoCategoryCache') || '[]');
+            }
+            renderCategoryOptions();
+        }
+
+        async function loadHistory() {
+            try {
+                const history = await request(`${API_URL}/history?user_id=${userId}`);
+                renderHistory(history);
+            } catch (error) {
+                renderHistory(activityFallback);
+            }
+        }
+
+        function renderCategoryOptions() {
+            const categoryInput = document.getElementById('categoryInput');
+            categoryInput.innerHTML = '<option value="">General</option>';
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                categoryInput.appendChild(option);
+            });
+        }
+
+        async function addCategory() {
+            const input = document.getElementById('newCategoryInput');
+            const name = input.value.trim();
+            if (!name) return alert('Category name cannot be empty');
+            try {
+                const category = await request(`${API_URL}/categories`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name, user_id: userId })
+                });
+                categories.push(category);
+                localStorage.setItem('ecoCategoryCache', JSON.stringify(categories));
+                input.value = '';
+                renderCategoryOptions();
+                addLocalHistory('Category added');
+            } catch (error) {
+                const category = { id: Date.now(), name, user_id: userId, offline: true };
+                categories.push(category);
+                localStorage.setItem('ecoCategoryCache', JSON.stringify(categories));
+                input.value = '';
+                renderCategoryOptions();
+                addLocalHistory('Category added locally');
+            }
+        }
+
+        async function addTask() {
+            const text = document.getElementById('taskInput').value.trim();
+            const priority = document.getElementById('priorityInput').value;
+            const due_date = document.getElementById('dueDateInput').value || null;
+            const category_id = document.getElementById('categoryInput').value || null;
+            if (!text) return alert('Task text cannot be empty');
+            const newTask = { text, status: 'todo', user_id: userId, priority, due_date, category_id };
+            try {
+                const task = await request(`${API_URL}/tasks`, { method: 'POST', body: JSON.stringify(newTask) });
+                tasks.unshift(task);
+            } catch (error) {
+                const offlineTask = { ...newTask, id: Date.now(), category_name: getCategoryName(category_id), created_at: new Date().toISOString(), offline: true };
+                tasks.unshift(offlineTask);
+                localStorage.setItem('ecoTaskCache', JSON.stringify(tasks));
+                alert('Server unavailable. Task saved locally in eco offline mode.');
+            }
+            document.getElementById('taskInput').value = '';
+            document.getElementById('dueDateInput').value = '';
+            addLocalHistory('Task created');
+            renderTasks();
+        }
+
+        function getFilteredTasks() {
+            const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const status = document.getElementById('statusFilter')?.value || 'all';
+            const priority = document.getElementById('priorityFilter')?.value || 'all';
+            return tasks.filter(task => {
+                const matchesSearch = (task.text || '').toLowerCase().includes(search) || (task.category_name || '').toLowerCase().includes(search);
+                const matchesStatus = status === 'all' || task.status === status;
+                const matchesPriority = priority === 'all' || (task.priority || 'medium') === priority;
+                return matchesSearch && matchesStatus && matchesPriority;
+            });
+        }
+
+        function renderTasks() {
+            document.getElementById('taskList').innerHTML = '';
+            document.getElementById('inProgressList').innerHTML = '';
+            document.getElementById('doneList').innerHTML = '';
+            getFilteredTasks().forEach(task => addTaskToDOM(task));
+            updateDashboard();
+            renderReminders();
+            renderCalendar();
+            renderUpcoming();
+            renderDailyPlan();
+            renderFocusSuggestions();
+            renderReports();
+        }
+
+        function addTaskToDOM(task) {
+            const listId = task.status === 'done' ? 'doneList' : task.status === 'inProgress' ? 'inProgressList' : 'taskList';
+            const taskList = document.getElementById(listId);
+            const li = document.createElement('li');
+            li.className = `task-card priority-${task.priority || 'medium'}`;
+            li.draggable = true;
+            li.id = 'task-' + task.id;
+            li.ondragstart = dragStart;
+
+            const top = document.createElement('div');
+            top.className = 'task-top';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = task.status === 'done';
+            checkbox.onchange = () => updateTask(task.id, { status: checkbox.checked ? 'done' : 'todo' });
+            const title = document.createElement('span');
+            title.className = 'task-title';
+            title.textContent = task.text;
+            if (task.status === 'done') title.classList.add('completed');
+            const editBtn = document.createElement('button');
+            editBtn.textContent = 'Edit';
+            editBtn.className = 'compact-btn';
+            editBtn.onclick = () => editTask(task.id);
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.className = 'delete compact-btn';
+            deleteBtn.onclick = () => deleteTask(task.id);
+            top.appendChild(checkbox);
+            top.appendChild(title);
+            top.appendChild(editBtn);
+            top.appendChild(deleteBtn);
+
+            const meta = document.createElement('div');
+            meta.className = 'task-meta';
+            meta.innerHTML = `
+                <span>${task.priority || 'medium'}</span>
+                <span>${task.category_name || getCategoryName(task.category_id) || 'General'}</span>
+                <span>${task.due_date ? formatDate(task.due_date) : 'No due date'}</span>
+            `;
+            li.appendChild(top);
+            li.appendChild(meta);
+            taskList.appendChild(li);
+        }
+
+        async function editTask(id) {
+            const task = tasks.find(item => String(item.id) === String(id));
+            if (!task) return;
+            const text = prompt('Edit task title:', task.text);
+            if (text === null || !text.trim()) return;
+            await updateTask(id, { text: text.trim() });
+        }
+
+        async function updateTask(id, updates) {
+            const task = tasks.find(item => String(item.id) === String(id));
+            if (!task) return;
+            const payload = { ...task, ...updates, user_id: userId };
+            try {
+                const updatedTask = await request(`${API_URL}/tasks/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+                tasks = tasks.map(item => String(item.id) === String(id) ? updatedTask : item);
+            } catch (error) {
+                tasks = tasks.map(item => String(item.id) === String(id) ? payload : item);
+                localStorage.setItem('ecoTaskCache', JSON.stringify(tasks));
+            }
+            addLocalHistory('Task updated');
+            renderTasks();
+            loadHistory();
+        }
+
+        async function deleteTask(id) {
+            const task = tasks.find(item => String(item.id) === String(id));
+            if (!confirm('Delete this task?')) return;
+            try { await request(`${API_URL}/tasks/${id}`, { method: 'DELETE' }); } catch (error) { console.warn('Deleted locally only:', error); }
+            tasks = tasks.filter(item => String(item.id) !== String(id));
+            localStorage.setItem('ecoTaskCache', JSON.stringify(tasks));
+            addLocalHistory(`Deleted: ${task?.text || 'Task'}`);
+            renderTasks();
+            loadHistory();
+        }
+
+        function updateDashboard() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.status === 'done').length;
+            const pending = tasks.filter(task => task.status !== 'done').length;
+            const overdue = tasks.filter(task => task.status !== 'done' && isOverdue(task.due_date)).length;
+            const today = tasks.filter(task => task.status !== 'done' && isToday(task.due_date)).length;
+            const high = tasks.filter(task => task.priority === 'high').length;
+            const progress = total ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+            document.getElementById('overdueTasks').textContent = overdue;
+            document.getElementById('todayTasks').textContent = today;
+            document.getElementById('highPriorityTasks').textContent = high;
+            document.getElementById('todayCount').textContent = `${today} due today`;
+            document.getElementById('progressText').textContent = `${progress}% completed`;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('highCount').textContent = high;
+            document.getElementById('mediumCount').textContent = tasks.filter(task => (task.priority || 'medium') === 'medium').length;
+            document.getElementById('lowCount').textContent = tasks.filter(task => task.priority === 'low').length;
+        }
+
+        function renderReminders() {
+            const reminderList = document.getElementById('reminderList');
+            const upcoming = getUpcomingTasks().slice(0, 5);
+            reminderList.innerHTML = upcoming.length ? '' : '<li>No upcoming deadlines</li>';
+            upcoming.forEach(task => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${task.text}</strong><span>${formatDate(task.due_date)} · ${task.priority || 'medium'}</span>`;
+                if (isOverdue(task.due_date)) li.classList.add('danger-text');
+                reminderList.appendChild(li);
+            });
+        }
+
+        function renderHistory(history) {
+            const historyList = document.getElementById('historyList');
+            const items = Array.isArray(history) && history.length ? history : activityFallback;
+            historyList.innerHTML = items.length ? '' : '<li>No recent activity</li>';
+            items.slice(0, 6).forEach(item => {
+                const li = document.createElement('li');
+                const action = item.action || item.text || 'Activity recorded';
+                const time = item.action_time || item.time || new Date().toISOString();
+                li.innerHTML = `<strong>${action}</strong><span>${formatDateTime(time)}</span>`;
+                historyList.appendChild(li);
+            });
+        }
+
+        function addLocalHistory(action) {
+            activityFallback.unshift({ action, time: new Date().toISOString() });
+            activityFallback = activityFallback.slice(0, 20);
+            localStorage.setItem('ecoTaskHistory', JSON.stringify(activityFallback));
+            renderHistory(activityFallback);
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const title = document.getElementById('calendarTitle');
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const startDay = firstDay.getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            title.textContent = currentMonth.toLocaleDateString([], { month: 'long', year: 'numeric' });
+            grid.innerHTML = '';
+            ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
+                const head = document.createElement('div');
+                head.className = 'calendar-head';
+                head.textContent = day;
+                grid.appendChild(head);
+            });
+            for (let i = 0; i < startDay; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-cell empty';
+                grid.appendChild(empty);
+            }
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateString = toDateInputValue(new Date(year, month, day));
+                const dayTasks = tasks.filter(task => dateOnly(task.due_date) === dateString);
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell';
+                if (dateString === toDateInputValue(new Date())) cell.classList.add('today-cell');
+                cell.innerHTML = `<strong>${day}</strong>${dayTasks.slice(0, 2).map(task => `<span>${task.text}</span>`).join('')}`;
+                if (dayTasks.length > 2) cell.innerHTML += `<em>+${dayTasks.length - 2} more</em>`;
+                grid.appendChild(cell);
+            }
+        }
+
+        function changeMonth(direction) {
+            currentMonth.setMonth(currentMonth.getMonth() + direction);
+            renderCalendar();
+        }
+
+        function goToCurrentMonth() {
+            currentMonth = new Date();
+            renderCalendar();
+        }
+
+        function renderUpcoming() {
+            const list = document.getElementById('upcomingList');
+            const upcoming = getUpcomingTasks().slice(0, 8);
+            list.innerHTML = upcoming.length ? '' : '<li>No upcoming tasks</li>';
+            upcoming.forEach(task => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${task.text}</strong><span>${formatDate(task.due_date)} · ${task.category_name || 'General'}</span>`;
+                list.appendChild(li);
+            });
+        }
+
+        function renderDailyPlan() {
+            const list = document.getElementById('dailyPlanList');
+            const daily = tasks.filter(task => task.status !== 'done' && (isToday(task.due_date) || task.priority === 'high')).slice(0, 7);
+            list.innerHTML = daily.length ? '' : '<li>No urgent tasks for today</li>';
+            daily.forEach(task => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${task.text}</strong><span>${task.priority || 'medium'} · ${task.due_date ? formatDate(task.due_date) : 'No date'}</span>`;
+                list.appendChild(li);
+            });
+        }
+
+        function renderFocusSuggestions() {
+            const list = document.getElementById('focusTaskList');
+            const focus = tasks.filter(task => task.status !== 'done').sort((a, b) => priorityWeight(b.priority) - priorityWeight(a.priority)).slice(0, 5);
+            list.innerHTML = focus.length ? '' : '<li>No pending tasks</li>';
+            focus.forEach(task => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${task.text}</strong><span>${task.priority || 'medium'} priority</span>`;
+                list.appendChild(li);
+            });
+        }
+
+        function renderReports() {
+            renderBarReport('statusReport', 'Status Distribution', {
+                'To Do': tasks.filter(t => t.status === 'todo').length,
+                'In Progress': tasks.filter(t => t.status === 'inProgress').length,
+                'Done': tasks.filter(t => t.status === 'done').length
+            });
+            renderBarReport('priorityReport', 'Priority Distribution', {
+                'High': tasks.filter(t => t.priority === 'high').length,
+                'Medium': tasks.filter(t => (t.priority || 'medium') === 'medium').length,
+                'Low': tasks.filter(t => t.priority === 'low').length
+            });
+            const categoryCounts = {};
+            tasks.forEach(t => {
+                const name = t.category_name || getCategoryName(t.category_id) || 'General';
+                categoryCounts[name] = (categoryCounts[name] || 0) + 1;
+            });
+            renderBarReport('categoryReport', 'Tasks by Category', categoryCounts);
+            const summary = document.getElementById('summaryList');
+            const completed = tasks.filter(t => t.status === 'done').length;
+            const total = tasks.length;
+            const overdue = tasks.filter(t => t.status !== 'done' && isOverdue(t.due_date)).length;
+            summary.innerHTML = `
+                <li><strong>Completion rate</strong><span>${total ? Math.round((completed / total) * 100) : 0}%</span></li>
+                <li><strong>Pending workload</strong><span>${tasks.filter(t => t.status !== 'done').length} tasks</span></li>
+                <li><strong>Overdue attention</strong><span>${overdue} tasks</span></li>
+                <li><strong>Eco tools enabled</strong><span>Dashboard, notes, calendar, timer, reports</span></li>
+            `;
+        }
+
+        function renderBarReport(containerId, title, data) {
+            const container = document.getElementById(containerId);
+            const max = Math.max(1, ...Object.values(data));
+            container.innerHTML = `<h4>${title}</h4>` + Object.entries(data).map(([label, value]) => `
+                <div class="bar-row">
+                    <span>${label}</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round((value / max) * 100)}%"></div></div>
+                    <strong>${value}</strong>
+                </div>
+            `).join('');
+        }
+
+        function openNotepad() {
+            const pad = document.getElementById('floatingNotepad');
+            pad.style.display = 'block';
+            notepadMinimized = false;
+            document.getElementById('notepadBody').style.display = 'grid';
+            if (!activeNoteId && notes.length) activeNoteId = notes[0].id;
+            if (!activeNoteId) createNewNote(false);
+            renderNotes();
+            loadActiveNote();
+        }
+
+        function closeNotepad() {
+            document.getElementById('floatingNotepad').style.display = 'none';
+        }
+
+        function toggleNotepadMinimize() {
+            notepadMinimized = !notepadMinimized;
+            document.getElementById('notepadBody').style.display = notepadMinimized ? 'none' : 'grid';
+        }
+
+        function createNewNote(open = true) {
+            const note = {
+                id: Date.now(),
+                title: 'Untitled Note',
+                text: '',
+                time: new Date().toISOString()
+            };
+            notes.unshift(note);
+            activeNoteId = note.id;
+            saveNotesToStorage();
+            renderNotes();
+            if (open) openNotepad();
+            loadActiveNote();
+            addLocalHistory('New note created');
+        }
+
+        function saveCurrentNote() {
+            if (!activeNoteId) createNewNote(false);
+            const title = document.getElementById('noteTitleInput').value.trim() || 'Untitled Note';
+            const text = document.getElementById('noteContentInput').value.trim();
+            notes = notes.map(note => String(note.id) === String(activeNoteId) ? {
+                ...note,
+                title,
+                text,
+                time: new Date().toISOString()
+            } : note);
+            saveNotesToStorage();
+            renderNotes();
+            addLocalHistory('Note saved');
+        }
+
+        function selectNote(id) {
+            activeNoteId = id;
+            loadActiveNote();
+            renderNotes();
+        }
+
+        function loadActiveNote() {
+            const note = notes.find(item => String(item.id) === String(activeNoteId));
+            document.getElementById('noteTitleInput').value = note?.title || '';
+            document.getElementById('noteContentInput').value = note?.text || '';
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('notesList');
+            const selector = document.getElementById('noteSelector');
+            const label = document.getElementById('noteCountLabel');
+            if (label) label.textContent = `${notes.length} notes saved`;
+            if (list) {
+                list.innerHTML = notes.length ? '' : '<li>No notes yet. Open the notepad to create one.</li>';
+                notes.slice(0, 5).forEach(note => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<p><strong>${escapeHTML(note.title || 'Untitled Note')}</strong></p><span>${formatDateTime(note.time)}</span>`;
+                    li.onclick = () => { openNotepad(); selectNote(note.id); };
+                    list.appendChild(li);
+                });
+            }
+            if (selector) {
+                selector.innerHTML = notes.length ? '' : '<p class="muted">No notes yet</p>';
+                notes.forEach(note => {
+                    const button = document.createElement('button');
+                    button.className = `note-tab ${String(note.id) === String(activeNoteId) ? 'active-note' : ''}`;
+                    button.textContent = note.title || 'Untitled Note';
+                    button.onclick = () => selectNote(note.id);
+                    selector.appendChild(button);
+                });
+            }
+        }
+
+        function deleteCurrentNote() {
+            if (!activeNoteId) return;
+            if (!confirm('Delete this note?')) return;
+            notes = notes.filter(note => String(note.id) !== String(activeNoteId));
+            activeNoteId = notes[0]?.id || null;
+            saveNotesToStorage();
+            renderNotes();
+            loadActiveNote();
+            addLocalHistory('Note deleted');
+        }
+
+        function deleteNote(id) {
+            activeNoteId = id;
+            deleteCurrentNote();
+        }
+
+        function clearNotes() {
+            if (!confirm('Clear all local notes?')) return;
+            notes = [];
+            activeNoteId = null;
+            saveNotesToStorage();
+            renderNotes();
+            loadActiveNote();
+        }
+
+        function saveNotesToStorage() {
+            localStorage.setItem('ecoNotes', JSON.stringify(notes));
+        }
+
+        function startDragNotepad(event) {
+            const pad = document.getElementById('floatingNotepad');
+            notepadDrag = {
+                startX: event.clientX,
+                startY: event.clientY,
+                left: pad.offsetLeft,
+                top: pad.offsetTop
+            };
+            document.addEventListener('mousemove', dragNotepad);
+            document.addEventListener('mouseup', stopDragNotepad);
+        }
+
+        function dragNotepad(event) {
+            if (!notepadDrag) return;
+            const pad = document.getElementById('floatingNotepad');
+            pad.style.left = `${notepadDrag.left + event.clientX - notepadDrag.startX}px`;
+            pad.style.top = `${notepadDrag.top + event.clientY - notepadDrag.startY}px`;
+            pad.style.right = 'auto';
+            pad.style.bottom = 'auto';
+        }
+
+        function stopDragNotepad() {
+            notepadDrag = null;
+            document.removeEventListener('mousemove', dragNotepad);
+            document.removeEventListener('mouseup', stopDragNotepad);
+        }
+
+        function applyTemplate(type) {
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(today.getDate() + 1);
+            const nextWeek = new Date();
+            nextWeek.setDate(today.getDate() + 7);
+            const templates = {
+                student: [
+                    ['Review lecture notes', 'high', today],
+                    ['Complete assignment draft', 'high', tomorrow],
+                    ['Prepare questions for class', 'medium', tomorrow],
+                    ['Organize study materials', 'low', nextWeek]
+                ],
+                business: [
+                    ['Check urgent customer requests', 'high', today],
+                    ['Update sales or inventory list', 'medium', today],
+                    ['Follow up supplier/payment task', 'high', tomorrow],
+                    ['Prepare tomorrow business plan', 'medium', tomorrow]
+                ],
+                personal: [
+                    ['Plan daily priorities', 'medium', today],
+                    ['Exercise or short walk', 'low', today],
+                    ['Pay important bill', 'high', tomorrow],
+                    ['Clean and organize workspace', 'low', nextWeek]
+                ],
+                weekly: [
+                    ['Set weekly goals', 'high', today],
+                    ['Review unfinished tasks', 'medium', tomorrow],
+                    ['Schedule deadlines', 'medium', tomorrow],
+                    ['Weekly progress review', 'high', nextWeek]
+                ]
+            };
+            const selected = templates[type] || templates.personal;
+            selected.forEach(([text, priority, date]) => addTemplateTask(text, priority, toDateInputValue(date)));
+            addLocalHistory(`${type} template added`);
+        }
+
+        async function addTemplateTask(text, priority, due_date) {
+            const newTask = { text, status: 'todo', user_id: userId, priority, due_date, category_id: null };
+            try {
+                const task = await request(`${API_URL}/tasks`, { method: 'POST', body: JSON.stringify(newTask) });
+                tasks.unshift(task);
+            } catch (error) {
+                tasks.unshift({ ...newTask, id: Date.now() + Math.random(), category_name: 'General', created_at: new Date().toISOString(), offline: true });
+                localStorage.setItem('ecoTaskCache', JSON.stringify(tasks));
+            }
+            renderTasks();
+        }
+
+        function startTimer() {
+            if (timerInterval) return;
+            showFloatingTimer('Focus Running');
+            timerInterval = setInterval(() => {
+                timerSeconds -= 1;
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    focusSessions += 1;
+                    localStorage.setItem('ecoFocusSessions', focusSessions);
+                    document.getElementById('focusSessions').textContent = focusSessions;
+                    addLocalHistory('Focus session completed');
+                    timerSeconds = Number(localStorage.getItem('ecoBreakMinutes') || 5) * 60;
+                    updateTimerDisplay();
+                    showFloatingTimer('Break Ready');
+                    alert('Focus session completed. Take a short break.');
+                    return;
+                }
+                localStorage.setItem('ecoTimerSeconds', timerSeconds);
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (timerSeconds > 0) showFloatingTimer('Paused');
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = Number(localStorage.getItem('ecoWorkMinutes') || 25) * 60;
+            localStorage.setItem('ecoTimerSeconds', timerSeconds);
+            updateTimerDisplay();
+            document.getElementById('floatingTimer').style.display = 'none';
+        }
+
+        function setTimerMode(minutes) {
+            pauseTimer();
+            timerSeconds = Math.max(1, Number(minutes || 25)) * 60;
+            localStorage.setItem('ecoTimerSeconds', timerSeconds);
+            updateTimerDisplay();
+            showFloatingTimer('Timer Ready');
+        }
+
+        function saveCustomTimer() {
+            const work = Math.max(1, Number(document.getElementById('workMinutesInput').value || 25));
+            const breakTime = Math.max(1, Number(document.getElementById('breakMinutesInput').value || 5));
+            localStorage.setItem('ecoWorkMinutes', work);
+            localStorage.setItem('ecoBreakMinutes', breakTime);
+            setTimerMode(work);
+            addLocalHistory('Focus timer updated');
+        }
+
+        function showFloatingTimer(status) {
+            const floating = document.getElementById('floatingTimer');
+            floating.style.display = 'block';
+            document.getElementById('floatingTimerStatus').textContent = status;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const seconds = String(timerSeconds % 60).padStart(2, '0');
+            const value = `${minutes}:${seconds}`;
+            document.getElementById('timerDisplay').textContent = value;
+            const floating = document.getElementById('floatingTimerDisplay');
+            if (floating) floating.textContent = value;
+        }
+
+        function exportCSV() {
+            const rows = [['ID','Task','Status','Priority','Due Date','Category']];
+            tasks.forEach(task => rows.push([task.id, task.text, task.status, task.priority || 'medium', task.due_date || '', task.category_name || getCategoryName(task.category_id) || 'General']));
+            const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"','""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'eco_tasks_export.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetLocalTools() {
+            if (!confirm('Reset local notes, history, and timer sessions?')) return;
+            localStorage.removeItem('ecoNotes');
+            localStorage.removeItem('ecoTaskHistory');
+            localStorage.removeItem('ecoFocusSessions');
+            notes = [];
+            activityFallback = [];
+            focusSessions = 0;
+            document.getElementById('focusSessions').textContent = '0';
+            activeNoteId = null;
+            renderNotes();
+            renderHistory([]);
+        }
+
+        function allowDrop(event) { event.preventDefault(); }
+        function dragStart(event) { event.dataTransfer.setData('text/plain', event.target.id.replace('task-', '')); }
+        function drop(event, status) {
+            event.preventDefault();
+            const id = event.dataTransfer.getData('text/plain');
+            updateTask(id, { status });
+        }
+
+        function quickFillToday() { document.getElementById('dueDateInput').value = toDateInputValue(new Date()); }
+        function isOverdue(dateValue) {
+            if (!dateValue) return false;
+            const today = new Date(); today.setHours(0,0,0,0);
+            const due = new Date(dateValue); due.setHours(0,0,0,0);
+            return due < today;
+        }
+        function isToday(dateValue) {
+            if (!dateValue) return false;
+            return new Date(dateValue).toDateString() === new Date().toDateString();
+        }
+        function formatDate(dateValue) { return dateValue ? new Date(dateValue).toLocaleDateString() : ''; }
+        function formatDateTime(dateValue) { return new Date(dateValue).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+        function getCategoryName(categoryId) { const category = categories.find(item => String(item.id) === String(categoryId)); return category ? category.name : 'General'; }
+        function dateOnly(dateValue) { return dateValue ? toDateInputValue(new Date(dateValue)) : ''; }
+        function toDateInputValue(date) { const offset = date.getTimezoneOffset(); const local = new Date(date.getTime() - offset * 60000); return local.toISOString().split('T')[0]; }
+        function getUpcomingTasks() { return tasks.filter(task => task.status !== 'done' && task.due_date).sort((a, b) => new Date(a.due_date) - new Date(b.due_date)); }
+        function priorityWeight(priority) { return priority === 'high' ? 3 : priority === 'medium' ? 2 : 1; }
+        function escapeHTML(value) { return value.replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[char])); }
+        function switchTheme(mode) { document.documentElement.className = mode; localStorage.setItem('themeMode', mode); }
+        function toggleEcoMode() {
+            document.body.classList.toggle('eco-mode');
+            const enabled = document.body.classList.contains('eco-mode');
+            localStorage.setItem('ecoMode', enabled ? '1' : '0');
+            document.getElementById('ecoModeBtn').textContent = enabled ? 'Eco Mode On' : 'Eco Mode';
+        }
+        function logout() { localStorage.removeItem('token'); localStorage.removeItem('user_id'); window.location.href = 'auth.html'; }
+        document.getElementById('taskInput').addEventListener('keypress', event => { if (event.key === 'Enter') addTask(); });
+    </script>
+</body>
+</html>
